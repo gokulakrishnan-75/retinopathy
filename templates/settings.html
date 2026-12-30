@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="grid grid-settings">
+  <div class="card" style="padding:10px;height:fit-content;">
+    <nav class="settings-nav">
+      <button type="button" class="settings-tab active" data-settings-tab="general">Appearance</button>
+      <button type="button" class="settings-tab" data-settings-tab="model">Model Config</button>
+    </nav>
+  </div>
+
+  <div>
+    <section class="card" data-settings-panel="general">
+      <div class="card-header"><h3 class="card-title">Appearance</h3></div>
+      <div class="card-body">
+        <div class="setting-row">
+          <div>
+            <h4>Dark Mode</h4>
+            <p>Low-glare interface for reviewing fundus images.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingDarkMode" onchange="RetinaApp.toggleTheme()">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card hidden" data-settings-panel="model">
+      <div class="card-header">
+        <h3 class="card-title">Model Configuration</h3>
+        <span class="badge {% if model_loaded %}badge-high{% else %}badge-medium{% endif %}">{{ 'Production' if model_loaded else 'MOCK_MODE' }}</span>
+      </div>
+      <div class="card-body stack" style="gap:10px;font-size:13px;">
+        <div class="row-between"><span class="text-muted">Model Path</span><span class="mono">models/model.keras</span></div>
+        <div class="row-between"><span class="text-muted">Input Size</span><span class="mono">224 × 224 RGB</span></div>
+        <div class="row-between"><span class="text-muted">High Confidence</span><span class="mono">≥ 0.90</span></div>
+        <div class="row-between"><span class="text-muted">Medium Confidence</span><span class="mono">0.70 – 0.89</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

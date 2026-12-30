@@ -1,0 +1,64 @@
+dr_screening/
+├── app.py
+├── config.py
+├── requirements.txt
+├── README.md
+├── install.bat
+├── run.bat
+├── setup.bat
+├── models/
+│   └── model.keras          (place your trained model here)
+├── services/
+│   ├── __init__.py
+│   ├── model_service.py
+│   ├── preprocessing.py
+│   ├── prediction_service.py
+│   ├── reliability.py
+│   ├── image_quality.py
+│   ├── explainability.py
+│   └── report_service.py
+├── database/
+│   ├── __init__.py
+│   ├── database.py
+│   ├── models.py
+│   └── screening.db         (created on first run)
+├── routes/
+│   ├── __init__.py
+│   ├── auth.py
+│   ├── dashboard.py
+│   ├── patients.py
+│   ├── screening.py
+│   ├── reviews.py
+│   ├── analytics.py
+│   └── reports.py
+├── templates/
+│   ├── base.html
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── patients.html
+│   ├── patient_new.html
+│   ├── screening_new.html
+│   ├── screening_result.html
+│   ├── history.html
+│   ├── reviews.html
+│   ├── analytics.html
+│   └── settings.html
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   ├── app.js
+│   │   ├── screening.js
+│   │   └── dashboard.js
+│   └── images/
+├── uploads/
+│   ├── original/
+│   └── results/
+├── logs/
+│   └── app.log
+└── tests/
+    ├── test_model.py
+    ├── test_preprocessing.py
+    ├── test_api.py
+    ├── test_database.py
+    └── test_reliability.py

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}History · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}Screening History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <p style="margin:0;">All saved retinal screenings and PDF reports.</p>
+  <div class="page-actions">
+    {% if screenings %}
+      <button class="btn btn-secondary btn-sm" type="button" onclick="RetinaApp.exportTableToCSV('#historyTable', 'screening-history.csv')">Export CSV</button>
+    {% endif %}
+    <a href="/screening/new" class="btn btn-primary btn-sm">+ New Screening</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if screenings %}
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="input" type="search" placeholder="Search case or patient ID..." data-table-search="historyTable">
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="historyTable">
+        <thead>
+          <tr><th>Case</th><th>Patient</th><th>Eye</th><th>Result</th><th>Confidence</th><th>Quality</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s in screenings %}
+          <tr>
+            <td><div class="mono font-bold">{{ s.id }}</div><div class="cell-sub mono">{{ s.date }}</div></td>
+            <td class="patient-id">{{ s.patient_id }}</td>
+            <td>{{ s.eye_short }}</td>
+            <td><span class="badge badge-dr-{{ s.grade }}">{{ s.label }}</span></td>
+            <td class="mono">{{ (s.conf * 100)|round }}%</td>
+            <td class="mono">{{ s.q }}/100</td>
+            <td><span class="badge badge-status-{{ s.status }}">{{ s.status }}</span></td>
+            <td style="text-align:right;white-space:nowrap;">
+              <a href="/screening/{{ s.id }}" class="btn btn-secondary btn-sm">Open</a>
+              <a href="/reports/{{ s.id }}/pdf" class="btn btn-ghost btn-sm">PDF</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body" style="text-align:center;padding:48px 20px;color:var(--text-muted);">
+      <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">No screening history</div>
+      <div style="font-size:13px;margin-bottom:16px;">Completed screenings will appear here with downloadable PDF reports.</div>
+      <a href="/screening/new" class="btn btn-primary btn-sm">+ New Screening</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

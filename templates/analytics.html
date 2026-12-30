@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Analytics · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 mb-4">
+  <div class="stat-card accent-teal">
+    <span class="stat-label">Total Screenings</span>
+    <div class="stat-value">{{ stats.total }}</div>
+  </div>
+  <div class="stat-card accent-emerald">
+    <span class="stat-label">Avg Confidence</span>
+    <div class="stat-value">{{ stats.avg_conf }}</div>
+  </div>
+  <div class="stat-card accent-amber">
+    <span class="stat-label">Avg Quality</span>
+    <div class="stat-value">{{ stats.avg_quality }}</div>
+  </div>
+  <div class="stat-card accent-violet">
+    <span class="stat-label">AI–Admin Agreement</span>
+    <div class="stat-value">{{ stats.agreement }}</div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Screening Volume</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartVolume"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">DR Severity Distribution</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartSeverity"></canvas></div></div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Confidence Histogram</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartConfidence"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">AI–Clinician Agreement</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartAgreement"></canvas></div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.RETINA_CHART_DATA = {{ chart_data | tojson }};</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.RetinaDashboard) window.RetinaDashboard.initAllCharts(window.RETINA_CHART_DATA);
+  });
+</script>
+{% endblock %}

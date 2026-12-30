@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In · {{ app_name or 'Retina AI Screening' }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg-canvas);">
+  <div class="auth-card" style="max-width:410px;padding:34px 32px;">
+    <div class="row-between mb-3">
+      <div class="row" style="gap:11px;">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="38" height="38">
+        <div>
+          <div style="font-weight:800;font-size:15.5px;letter-spacing:-0.01em;">{{ app_name or 'Retina AI Screening' }}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">Diabetic Retinopathy Portal</div>
+        </div>
+      </div>
+      <button class="icon-btn" type="button" data-action="toggle-theme" title="Toggle theme" aria-label="Toggle theme">
+        <svg data-theme-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg data-theme-icon="sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+      </button>
+    </div>
+
+    <div class="segmented w-full mb-3" style="display:grid;grid-template-columns:1fr 1fr;">
+      <button type="button" id="tabLoginBtn" class="{% if tab != 'register' %}active{% endif %}">Sign In</button>
+      <button type="button" id="tabRegisterBtn" class="{% if tab == 'register' %}active{% endif %}">Public Sign Up</button>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-danger mb-3" style="font-size:12.5px;">{{ error }}</div>
+    {% endif %}
+
+    <!-- Login Form -->
+    <form id="loginForm" action="/api/auth/login" method="POST" class="stack {% if tab == 'register' %}hidden{% endif %}" style="gap:14px;">
+      <div class="form-group">
+        <label class="form-label" for="loginUsername">Username</label>
+        <input class="input" type="text" id="loginUsername" name="username" placeholder="admin or user" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <input class="input" type="password" id="loginPassword" name="password" placeholder="Password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-full">Sign In</button>
+
+      <div style="border-top:1px solid var(--border-subtle);padding-top:14px;margin-top:4px;">
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;font-weight:600;">Default Credentials</div>
+        <div class="grid grid-2" style="gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fillCreds('admin','admin')">
+            Admin <span class="mono" style="opacity:0.7;">admin/admin</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fillCreds('user','user')">
+            Public <span class="mono" style="opacity:0.7;">user/user</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Public User Registration Form -->
+    <form id="registerForm" action="/api/auth/register" method="POST" class="stack {% if tab != 'register' %}hidden{% endif %}" style="gap:14px;">
+      <div class="form-group">
+        <label class="form-label" for="regName">Full Name</label>
+        <input class="input" type="text" id="regName" name="name" placeholder="Your name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regUsername">Username</label>
+        <input class="input" type="text" id="regUsername" name="username" placeholder="Choose username" minlength="3" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Password</label>
+        <input class="input" type="password" id="regPassword" name="password" placeholder="Min 4 characters" minlength="4" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-full">Create Public Account</button>
+    </form>
+
+    <div style="margin-top:20px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.5;">
+      AI-assisted screening only. Final clinical decisions require a qualified professional.
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script>
+    const loginTab = document.getElementById('tabLoginBtn');
+    const regTab = document.getElementById('tabRegisterBtn');
+    const loginForm = document.getElementById('loginForm');
+    const regForm = document.getElementById('registerForm');
+    function showTab(mode) {
+      loginTab.classList.toggle('active', mode === 'login');
+      regTab.classList.toggle('active', mode === 'register');
+      loginForm.classList.toggle('hidden', mode !== 'login');
+      regForm.classList.toggle('hidden', mode !== 'register');
+    }
+    loginTab.addEventListener('click', () => showTab('login'));
+    regTab.addEventListener('click', () => showTab('register'));
+    function fillCreds(u, p) {
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+    }
+  </script>
+</body>
+</html>

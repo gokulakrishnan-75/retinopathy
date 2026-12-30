@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ screening.id }} · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}Screening Result · {{ screening.id }}{% endblock %}
+
+{% block content %}
+{% set class_names = ['No DR', 'Mild DR', 'Moderate DR', 'Severe DR', 'Proliferative DR'] %}
+{% set class_colors = ['#10B981', '#0EA5E9', '#F59E0B', '#F97316', '#EF4444'] %}
+
+<div class="page-header no-print">
+  <div style="font-size:13.5px;color:var(--text-secondary);">
+    Patient <strong class="mono" style="color:var(--text-primary);">{{ screening.patient_id }}</strong> · {{ screening.eye }} · {{ screening.date }}
+  </div>
+  <div class="page-actions">
+    <a href="/screening/history" class="btn btn-secondary btn-sm">← History</a>
+    <a href="/reports/{{ screening.id }}/pdf" class="btn btn-primary btn-sm">Download PDF</a>
+  </div>
+</div>
+
+<!-- Summary Strip -->
+<section class="diagnosis-hero mb-4">
+  <div style="position:relative;z-index:1;">
+    <span class="badge badge-dr-{{ screening.grade }}">Grade {{ screening.grade }} / 4</span>
+    <div class="diagnosis-grade">{{ screening.label }}</div>
+    <div class="diagnosis-sub">{{ screening.notes or 'Review Grad-CAM regions alongside the original fundus image.' }}</div>
+  </div>
+  <div class="hero-metrics">
+    <div class="hero-metric">
+      <div class="hero-metric-label">Confidence</div>
+      <div class="hero-metric-val">{{ (screening.confidence * 100)|round(1) }}%</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hero-metric-label">Uncertainty</div>
+      <div class="hero-metric-val">{{ (screening.uncertainty * 100)|round(1) }}%</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hero-metric-label">Quality</div>
+      <div class="hero-metric-val">{{ screening.quality.overall }}/100</div>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-result">
+  <!-- Left: Real Uploaded Image + Grad-CAM Overlay -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Fundus & Grad-CAM</h3>
+        <span class="badge badge-neutral">{{ screening.quality.status }}</span>
+      </div>
+      <div class="viewer-stage">
+        <div class="viewer-canvas-grid">
+          <div class="viewer-pane">
+            <span class="viewer-label">Original</span>
+            {% if screening.image_filename %}
+              <img src="/screening/media/original/{{ screening.image_filename }}" alt="Original fundus">
+            {% endif %}
+          </div>
+          <div class="viewer-pane">
+            <span class="viewer-label">Grad-CAM</span>
+            {% if screening.heatmap_filename %}
+              <img src="/screening/media/results/{{ screening.heatmap_filename }}" alt="Grad-CAM overlay">
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Class Probabilities</h3></div>
+      <div class="card-body">
+        {% for idx in range(5) %}
+          {% set p = screening.probs[idx] %}
+          <div class="prob-row">
+            <span class="prob-label {% if idx == screening.grade %}top{% endif %}">{{ class_names[idx] }}</span>
+            <div class="prob-track"><div class="prob-fill" style="width:{{ (p * 100)|round(1) }}%;background:{{ class_colors[idx] }};"></div></div>
+            <span class="prob-val">{{ (p * 100)|round(1) }}%</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Review Disposition -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Clinical Review</h3>
+        <span class="badge badge-status-{{ screening.status }}">{{ screening.status }}</span>
+      </div>
+      <form action="/reviews/{{ screening.id }}" method="POST" class="card-body stack" style="gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="reviewStatus">Status</label>
+          <select class="select" id="reviewStatus" name="status">
+            <option value="PENDING" {% if screening.status == 'PENDING' %}selected{% endif %}>PENDING</option>
+            <option value="REVIEWED" {% if screening.status == 'REVIEWED' %}selected{% endif %}>REVIEWED</option>
+            <option value="REFERRED" {% if screening.status == 'REFERRED' %}selected{% endif %}>REFERRED</option>
+            <option value="CLOSED" {% if screening.status == 'CLOSED' %}selected{% endif %}>CLOSED</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="clinicianGrade">Verified Grade</label>
+          <select class="select" id="clinicianGrade" name="verified_grade">
+            {% for idx in range(5) %}
+              <option value="{{ idx }}" {% if idx == screening.verified_grade %}selected{% endif %}>{{ idx }} — {{ class_names[idx] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reviewNotes">Notes</label>
+          <textarea class="textarea" id="reviewNotes" name="notes">{{ screening.notes }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Save Review</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Quality Metrics</h3></div>
+      <div class="card-body stack" style="gap:10px;font-size:13px;">
+        <div class="row-between"><span class="text-muted">Sharpness</span><span class="mono font-bold">{{ screening.quality.sharpness }}%</span></div>
+        <div class="row-between"><span class="text-muted">Brightness</span><span class="mono font-bold">{{ screening.quality.brightness }}%</span></div>
+        <div class="row-between"><span class="text-muted">Contrast</span><span class="mono font-bold">{{ screening.quality.contrast }}%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

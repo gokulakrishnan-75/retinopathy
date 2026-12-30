@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}New Screening · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}New Screening{% endblock %}
+
+{% block content %}
+{% if not patients %}
+  <div class="card" style="max-width:560px;margin:24px auto;text-align:center;padding:42px 28px;">
+    <h3 style="margin:0 0 8px;">Register a patient first</h3>
+    <p class="text-muted" style="margin:0 0 18px;font-size:13.5px;">A patient record is required before uploading a fundus photograph.</p>
+    <a href="/patients/new" class="btn btn-primary">+ Add Patient</a>
+  </div>
+{% else %}
+<form action="/screening/new" method="POST" enctype="multipart/form-data" id="screeningForm" class="grid grid-screening">
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Patient & Eye</h3>
+        <a href="/patients/new" class="btn btn-ghost btn-sm">+ New Patient</a>
+      </div>
+      <div class="card-body form-grid">
+        <div class="form-group">
+          <label class="form-label" for="patientSelect">Patient ID<span class="req">*</span></label>
+          <select class="select mono" id="patientSelect" name="patient_id" required>
+            {% for p in patients %}
+              <option value="{{ p.anonymous_id }}" {% if request.args.get('patient') == p.anonymous_id %}selected{% endif %}>{{ p.anonymous_id }} ({{ p.age }}{{ p.sex }} · {{ p.diabetes_type }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Eye</label>
+          <div class="segmented" data-eye-group>
+            <button type="button" class="active" data-eye="OD">OD · Right</button>
+            <button type="button" data-eye="OS">OS · Left</button>
+          </div>
+          <input type="hidden" name="eye_side" id="eyeSideInput" value="OD">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Fundus Image</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="clearImageBtn">Clear</button>
+      </div>
+      <div class="card-body">
+        <input type="file" id="fundusFileInput" name="fundus_image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="sr-only" required>
+        <div class="dropzone" id="fundusDropzone" role="button" tabindex="0">
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3>Drop retinal image here or click to browse</h3>
+          <p>PNG, JPG, or JPEG · Max 16 MB</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Preview & Quality</h3></div>
+      <div class="card-body stack" style="gap:14px;">
+        <div class="fundus-preview-box">
+          <div id="previewEmptyState" style="text-align:center;color:#64748B;font-size:13px;">No image selected</div>
+          <img id="fundusPreviewImg" class="hidden" alt="Fundus preview">
+          <div id="previewMetaBadge" class="preview-badge-overlay hidden"></div>
+        </div>
+
+        <div id="qualityEmpty" style="font-size:12.5px;color:var(--text-muted);text-align:center;">
+          Upload a fundus image to check sharpness, brightness, and contrast.
+        </div>
+
+        <div id="qualityResults" class="stack hidden" style="gap:10px;">
+          <div class="quality-overall" id="qOverallBox">
+            <span id="qOverallText">Gradable</span>
+            <span class="mono" id="qOverallScore">—</span>
+          </div>
+          <div class="quality-metric">
+            <div class="quality-metric-head"><span>Sharpness</span><span class="mono" id="qSharpnessVal">—</span></div>
+            <div class="quality-bar"><div id="qSharpnessBar"></div></div>
+            <div class="cell-sub mono" id="qSharpnessRaw" style="margin-top:4px;"></div>
+          </div>
+          <div class="quality-metric">
+            <div class="quality-metric-head"><span>Brightness</span><span class="mono" id="qBrightnessVal">—</span></div>
+            <div class="quality-bar"><div id="qBrightnessBar"></div></div>
+            <div class="cell-sub mono" id="qBrightnessRaw" style="margin-top:4px;"></div>
+          </div>
+          <div class="quality-metric">
+            <div class="quality-metric-head"><span>Contrast</span><span class="mono" id="qContrastVal">—</span></div>
+            <div class="quality-bar"><div id="qContrastBar"></div></div>
+            <div class="cell-sub mono" id="qContrastRaw" style="margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <button type="submit" id="runScreeningBtn" class="btn btn-primary btn-lg w-full" disabled>Run Screening</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/screening.js') }}" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.RetinaScreening) window.RetinaScreening.initScreeningUpload();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 mb-4">
+  <div class="stat-card accent-teal">
+    <span class="stat-label">Screenings</span>
+    <div class="stat-value">{{ stats.total_screenings }}</div>
+  </div>
+  <div class="stat-card accent-amber">
+    <span class="stat-label">Pending Reviews</span>
+    <div class="stat-value">{{ stats.pending_reviews }}</div>
+  </div>
+  <div class="stat-card accent-red">
+    <span class="stat-label">Referable DR</span>
+    <div class="stat-value">{{ stats.referable_cases }}</div>
+  </div>
+  <div class="stat-card accent-emerald">
+    <span class="stat-label">High Confidence</span>
+    <div class="stat-value">{{ stats.high_conf_pct }}</div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">7-Day Screening Volume</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartVolume"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Severity Distribution</h3></div>
+    <div class="card-body"><div class="chart-box sm"><canvas id="chartSeverity"></canvas></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Recent Screenings</h3>
+    <a href="/screening/history" class="btn btn-ghost btn-sm">View all</a>
+  </div>
+  {% if recent_screenings %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Case</th><th>Patient</th><th>Eye</th><th>Result</th><th>Confidence</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for r in recent_screenings %}
+          <tr>
+            <td class="mono font-bold">{{ r.id }}</td>
+            <td class="patient-id">{{ r.patient_id }}</td>
+            <td>{{ r.eye_short }}</td>
+            <td><span class="badge badge-dr-{{ r.grade }}">{{ r.label }}</span></td>
+            <td class="mono">{{ (r.conf * 100)|round }}%</td>
+            <td><span class="badge badge-status-{{ r.status }}">{{ r.status }}</span></td>
+            <td style="text-align:right;"><a href="/screening/{{ r.id }}" class="btn btn-ghost btn-sm">Open</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body" style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+      <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:6px;">No screenings yet</div>
+      <div style="font-size:13px;margin-bottom:16px;">Register a patient and upload a retinal fundus image to begin.</div>
+      <div class="row" style="justify-content:center;">
+        <a href="/patients/new" class="btn btn-secondary btn-sm">Add Patient</a>
+        <a href="/screening/new" class="btn btn-primary btn-sm">New Screening</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.RETINA_CHART_DATA = {{ chart_data | tojson }};</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.RetinaDashboard) {
+      window.RetinaDashboard.renderScreeningVolumeChart('chartVolume', window.RETINA_CHART_DATA.volume);
+      window.RetinaDashboard.renderSeverityChart('chartSeverity', window.RETINA_CHART_DATA.severity);
+    }
+  });
+</script>
+{% endblock %}

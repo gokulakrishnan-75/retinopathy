@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code|default(404) }} · {{ app_name or 'Retina AI Screening' }}{% endblock %}
+{% block page_title %}Error {{ code|default(404) }}{% endblock %}
+{% block breadcrumb %}Retina AI Screening / Error{% endblock %}
+
+{% block content %}
+<div class="error-shell">
+  <div class="error-card">
+    <div class="error-code">{{ code|default(404) }}</div>
+    <h2 style="margin:0 0 8px;font-size:22px;font-weight:800;">
+      {% if code == 500 %}Internal Server Error{% else %}Page Not Found{% endif %}
+    </h2>
+    <p class="text-secondary" style="margin:0 0 24px;font-size:14px;">
+      {{ message|default('The clinical resource or screening record you requested could not be found.') }}
+    </p>
+    <div class="row" style="justify-content:center;">
+      <a href="/dashboard/" class="btn btn-primary">Return to Dashboard</a>
+      <button type="button" class="btn btn-secondary" onclick="history.back()">Go Back</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
